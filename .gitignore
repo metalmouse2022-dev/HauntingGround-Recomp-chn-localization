@@ -1,0 +1,50 @@
+# Game discs, extracted archives, and copyrighted assets (never commit)
+*.iso
+*.chd
+*.cue
+*.cvm
+*.CVM
+*.bin
+*.BIN
+*.tex
+*.TEX
+*.pac
+*.PAC
+/iso/
+/game/
+/ref_usa/
+/ref_chn/
+
+# Full extracted game script / translation memory corpora (provide your own)
+zh_cn/dict.tsv
+zh_cn/tm.tsv
+zh_cn/en_master.json
+zh_cn/en_unique.tsv
+zh_cn/api_state.json
+zh_captured.tsv
+
+# Fonts & compiled binaries / packages
+*.ttf
+*.ttc
+*.otf
+*.exe
+*.dll
+*.so
+*.o
+*.obj
+*.7z
+*.zip
+dist/
+build/
+obj/
+saves/
+memcards/
+
+# Local secrets & logs
+.env
+*.key
+*.log
+*.tmp
+__pycache__/
+*.pyc
+funcs_entered.txt

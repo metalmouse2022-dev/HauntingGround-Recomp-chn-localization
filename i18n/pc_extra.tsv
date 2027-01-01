@@ -1,0 +1,61 @@
+# Haunting Ground PC 增强版设置页专用词条 (recomp/game/options.c & settings.c)
+# 主设置项标签
+Renderer	渲染器
+Resolution	内部分辨率
+Frame rate	帧率
+Display	显示模式
+Aspect ratio	画面比例
+Upscaling	画面放大
+Soft focus	柔焦效果
+V-Sync	垂直同步
+HD textures	高清材质
+Keyboard	键盘按键
+Controller	手柄设置
+KEYBOARD	键盘
+CONTROLLER	手柄
+Vibration	震动强度
+Light bar	灯条颜色
+# 设置项可选值
+Software	软件渲染
+GPU (Vulkan)	GPU (Vulkan)
+Native  640 x 448	原生 640×448
+Auto (this display)	自动（当前屏幕）
+30 fps	30 帧
+60 fps	60 帧
+120 fps	120 帧
+Window	窗口化
+Full screen	全屏
+4:3 (original)	4:3（原版）
+Widescreen	宽屏
+FSR (sharp)	FSR（锐利）
+Bilinear (soft)	双线性（柔和）
+High-res	高清
+Original	原版
+On (smooth)	开启（流畅）
+Exact 59.94 Hz	精确 59.94 Hz
+Off (may tear)	关闭（可能撕裂）
+On	开启
+Off	关闭
+Not installed	未安装
+Change	修改
+Not connected	未连接
+Press a key	请按键
+Press a button	请按手柄键
+# 底部提示
+The renderer changes at the next start.	渲染器将在下次启动时生效。
+Resolution, frame rate and HD need the GPU renderer.	分辨率、帧率与高清材质需启用 GPU 渲染器。
+HD textures show above native resolution.	高清材质仅在高于原生分辨率时显示。
+{BTN:Cross:c5}:Change  {BTN:Triangle:c5}:Back  {BTN:Square:c5}:Reset Defaults	{BTN:Cross:c5}:修改  {BTN:Triangle:c5}:返回  {BTN:Square:c5}:恢复默认
+# 震动强度与灯条颜色
+Low	弱
+Medium	中
+High	强
+Amber	琥珀
+Red	红
+Blue	蓝
+White	白
+# 键位映射说明
+L-stick up	左摇杆 上
+L-stick down	左摇杆 下
+L-stick left	左摇杆 左
+L-stick right	左摇杆 右

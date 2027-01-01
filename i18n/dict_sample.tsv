@@ -1,0 +1,12 @@
+# Schema sample ONLY (synthetic / generic UI entries, zero game story script)
+# Format: <normalized_english_key>\t<simplified_chinese_value>
+NEW GAME	开始新游戏
+LOAD GAME	读取存档
+OPTIONS	系统设置
+YES	是
+NO	否
+Example line one.{NL}Example line two with {COL:1}highlight{/COL}.	示例第一行。{NL}示例第二行含{COL:1}高亮文本{/COL}。
+Dynamic variable sample: {VAR:0}.	动态变量示例：{VAR:0}。
+Action key prompt: press {ACT:0}.	按键提示示例：请按 {ACT:0}。
+Multi-page split.{C:0x02}Second page.{NL}	分页第一页。{C:0x02}分页第二页。{NL}
+{C:0x0F:0000}Choice A{NL}Choice B	{C:0x0F:0000}选项 A{NL}选项 B

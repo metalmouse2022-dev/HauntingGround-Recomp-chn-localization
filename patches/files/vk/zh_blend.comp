@@ -1,0 +1,22 @@
+#version 450
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(binding = 0) uniform sampler2D zhOv;
+layout(binding = 1, rgba8) uniform image2D dstImg;
+
+layout(push_constant) uniform PC {
+    int x0;   /* 4:3 安全区在 dstImg 内的水平起点 */
+    int rw;   /* 4:3 安全区宽度 */
+    int rh;   /* 图像高度 */
+    int pad;
+} pc;
+
+void main() {
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x < pc.x0 || p.x >= pc.x0 + pc.rw || p.y >= pc.rh) return;
+    vec2 uv = vec2((float(p.x - pc.x0) + 0.5) / float(pc.rw), (float(p.y) + 0.5) / float(pc.rh));
+    vec4 ov = texture(zhOv, uv);
+    if (ov.a <= 0.001) return;
+    vec4 bg = imageLoad(dstImg, p);
+    imageStore(dstImg, p, vec4(mix(bg.rgb, ov.rgb, ov.a), 1.0));
+}

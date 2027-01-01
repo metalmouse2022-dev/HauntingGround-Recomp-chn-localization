@@ -1,0 +1,36 @@
+# 狂城丽影 (Haunting Ground) 中英核心术语表
+# 格式: <英文原文>\t<统一简体中文译名>\t<分类/备注>
+# 角色名
+Fiona	菲奥娜	主角（Fiona Belli）
+Fiona Belli	菲奥娜·贝利	主角全名
+Hewie	修伊	白牧羊犬搭档
+Debilitas	德比利塔斯	追猎者/巨人园丁
+Daniella	达妮埃拉	女仆/追猎者
+Riccardo	里卡多	管家/追猎者
+Lorenzo	洛伦佐	贝利家老祖
+Ayla	艾拉	菲奥娜母亲
+Ugo	雨果	菲奥娜父亲
+# 地点与设定
+Belli Castle	贝利城堡	主场景
+Azoth	阿佐斯	炼金术核心/生命精华
+Homunculus	人造人	炼金术产物
+Magisterium	贤者之石	炼金术秘宝/微型模型
+Secret Room	秘密房间	通关要素
+# 机制与 UI
+Panic	惊恐	惊恐状态
+Panic Mode	惊恐状态	
+Stamina	体力	
+Dog Level	修伊羁绊	结局统计项
+Sub-screen	子菜单	
+Memory Card	记忆卡	
+Save	存档	
+Load	读档	
+Clock	座钟	存档点
+# 常用道具/元素（可随翻译继续扩充）
+Beef Jerky	牛肉干	修伊食物
+Antimony	锑	炼金素材
+Medallion	徽章	
+Plate Key	板钥匙	
+Refined Water	精炼水	
+Chamomile	洋甘菊	
+Lavender	薰衣草	

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0E14"/>
+      <stop offset="55%" stop-color="#111621"/>
+      <stop offset="100%" stop-color="#180E14"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D4A44C"/>
+      <stop offset="60%" stop-color="#C92A3B"/>
+      <stop offset="100%" stop-color="#D4A44C" stop-opacity="0.25"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D4A44C"/>
+    </marker>
+    <style>
+      .zh { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", system-ui, sans-serif; }
+      .mono { font-family: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace; }
+    </style>
+  </defs>
+
+  <!-- Base Card -->
+  <rect x="0" y="0" width="1200" height="680" rx="22" fill="url(#bg)"/>
+  <rect x="14" y="14" width="1172" height="652" rx="16" fill="none" stroke="#2D3748" stroke-width="1.5"/>
+
+  <!-- Subtle Gothic corner accents -->
+  <path d="M 32 56 L 32 32 L 56 32" fill="none" stroke="#D4A44C" stroke-width="2" opacity="0.7"/>
+  <path d="M 1144 32 L 1168 32 L 1168 56" fill="none" stroke="#D4A44C" stroke-width="2" opacity="0.7"/>
+  <path d="M 32 630 L 32 652 L 56 652" fill="none" stroke="#C92A3B" stroke-width="2" opacity="0.7"/>
+  <path d="M 1144 652 L 1168 652 L 1168 630" fill="none" stroke="#C92A3B" stroke-width="2" opacity="0.7"/>
+
+  <!-- Top Header -->
+  <rect x="48" y="42" width="218" height="30" rx="15" fill="#1F2937" stroke="#D4A44C" stroke-width="1.2"/>
+  <text x="157" y="62" text-anchor="middle" fill="#F5D08A" font-size="13" font-weight="700" class="mono">PS2 STATIC RECOMP · PC</text>
+
+  <rect x="938" y="42" width="214" height="30" rx="15" fill="#2A1219" stroke="#C92A3B" stroke-width="1.2"/>
+  <text x="1045" y="62" text-anchor="middle" fill="#FFCBD1" font-size="13" font-weight="700" class="zh">零游戏资源 · 实机已通过</text>
+
+  <text x="48" y="114" fill="#F8FAFC" font-size="34" font-weight="800" class="zh">《狂城丽影》PC 静态重编译简体中文化架构</text>
+  <text x="48" y="146" fill="#CBD5E1" font-size="16" class="zh">零改原盘  ·  117/168 关卡 PAC  ·  本地 1,555 词条  ·  1280×896 Vulkan 覆盖层  ·  全相对路径便携启动</text>
+  <rect x="48" y="164" width="1104" height="2.5" rx="1.2" fill="url(#goldLine)"/>
+
+  <!-- Middle 3 Cards -->
+  <!-- Card 1 -->
+  <rect x="48" y="190" width="352" height="292" rx="14" fill="#141B27" stroke="#334155" stroke-width="1.5"/>
+  <rect x="48" y="190" width="352" height="6" rx="3" fill="#D4A44C"/>
+  <text x="72" y="230" fill="#F5D08A" font-size="13" font-weight="700" class="mono">01 · EXTRACTION &amp; PARSING</text>
+  <text x="72" y="262" fill="#F8FAFC" font-size="21" font-weight="700" class="zh">静态提取与控制码规范</text>
+
+  <circle cx="80" cy="300" r="3.5" fill="#D4A44C"/>
+  <text x="94" y="305" fill="#E2E8F0" font-size="14.5" class="zh">MSG_BASE / SUB / END + 117/168 PAC</text>
+  <circle cx="80" cy="336" r="3.5" fill="#D4A44C"/>
+  <text x="94" y="341" fill="#E2E8F0" font-size="14.5" class="zh">修复 PAC 遇 0 早停与回跳复用偏移表</text>
+  <circle cx="80" cy="372" r="3.5" fill="#D4A44C"/>
+  <text x="94" y="377" fill="#E2E8F0" font-size="14.5" class="zh">去重英文 1,029 → 1,498 条 (+469)</text>
+  <circle cx="80" cy="408" r="3.5" fill="#D4A44C"/>
+  <text x="94" y="413" fill="#E2E8F0" font-size="14.5" class="zh">绕开日版 SLPM 私有 .TEX 字库编码</text>
+
+  <rect x="72" y="434" width="304" height="30" rx="6" fill="#0D121B" stroke="#2D3748"/>
+  <text x="224" y="454" text-anchor="middle" fill="#93C5FD" font-size="12.5" class="mono">{C:0x02} {C:0x0F:} {VAR:n} {ACT:n}</text>
+
+  <!-- Card 2 -->
+  <rect x="424" y="190" width="352" height="292" rx="14" fill="#141B27" stroke="#334155" stroke-width="1.5"/>
+  <rect x="424" y="190" width="352" height="6" rx="3" fill="#C92A3B"/>
+  <text x="448" y="230" fill="#FDA4AF" font-size="13" font-weight="700" class="mono">02 · EE HOOK &amp; VULKAN LAYER</text>
+  <text x="448" y="262" fill="#F8FAFC" font-size="21" font-weight="700" class="zh">总入口 Hook 与高清渲染</text>
+
+  <circle cx="456" cy="300" r="3.5" fill="#C92A3B"/>
+  <text x="470" y="305" fill="#E2E8F0" font-size="14.5" class="zh">挂 FN_LINE 0x382d30 + 链式转发</text>
+  <circle cx="456" cy="336" r="3.5" fill="#C92A3B"/>
+  <text x="470" y="341" fill="#E2E8F0" font-size="14.5" class="zh">MAX_PG=128 · 翻页▼ · 高亮光标▶</text>
+  <circle cx="456" cy="372" r="3.5" fill="#C92A3B"/>
+  <text x="470" y="377" fill="#E2E8F0" font-size="14.5" class="zh">宽屏中心 cx=320（消除 -63px 左偏）</text>
+  <circle cx="456" cy="408" r="3.5" fill="#C92A3B"/>
+  <text x="470" y="413" fill="#E2E8F0" font-size="14.5" class="zh">双缓冲互斥 + zbuf 三缓冲防竞态</text>
+
+  <rect x="448" y="434" width="304" height="30" rx="6" fill="#0D121B" stroke="#2D3748"/>
+  <text x="600" y="454" text-anchor="middle" fill="#FCA5A5" font-size="12.5" class="mono">1280×896 RGBA8 · zh_blend.comp</text>
+
+  <!-- Card 3 -->
+  <rect x="800" y="190" width="352" height="292" rx="14" fill="#141B27" stroke="#334155" stroke-width="1.5"/>
+  <rect x="800" y="190" width="352" height="6" rx="3" fill="#14B8A6"/>
+  <text x="824" y="230" fill="#5EEAD4" font-size="13" font-weight="700" class="mono">03 · PORTABLE &amp; COMPLIANCE</text>
+  <text x="824" y="262" fill="#F8FAFC" font-size="21" font-weight="700" class="zh">便携启动与合规边界</text>
+
+  <circle cx="832" cy="300" r="3.5" fill="#14B8A6"/>
+  <text x="846" y="305" fill="#E2E8F0" font-size="14.5" class="zh">极简无黑框启动壳 launcher_zh.c</text>
+  <circle cx="832" cy="336" r="3.5" fill="#14B8A6"/>
+  <text x="846" y="341" fill="#E2E8F0" font-size="14.5" class="zh">全相对路径，零 C 盘写入与零绝对路径</text>
+  <circle cx="832" cy="372" r="3.5" fill="#14B8A6"/>
+  <text x="846" y="377" fill="#E2E8F0" font-size="14.5" class="zh">NTFS 硬链接护盘（zero copy）</text>
+  <circle cx="832" cy="408" r="3.5" fill="#14B8A6"/>
+  <text x="846" y="413" fill="#E2E8F0" font-size="14.5" class="zh">原创 MITNC-1.1 / 上游补丁 GPL-3.0</text>
+
+  <rect x="824" y="434" width="304" height="30" rx="6" fill="#0D121B" stroke="#2D3748"/>
+  <text x="976" y="454" text-anchor="middle" fill="#5EEAD4" font-size="12.5" class="mono">0 ISO · 0 EXE · 0 Script Corpus</text>
+
+  <!-- Bottom Pipeline Strip -->
+  <rect x="48" y="510" width="1104" height="104" rx="14" fill="#101722" stroke="#2B3749" stroke-width="1.2"/>
+
+  <rect x="72" y="534" width="218" height="56" rx="10" fill="#1B2434" stroke="#475569"/>
+  <text x="181" y="558" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="700" class="zh">用户自备美版 ISO</text>
+  <text x="181" y="579" text-anchor="middle" fill="#94A3B8" font-size="12" class="mono">SLUS-21075 v1.01</text>
+
+  <line x1="294" y1="562" x2="342" y2="562" stroke="#D4A44C" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+
+  <rect x="350" y="534" width="222" height="56" rx="10" fill="#1B2434" stroke="#475569"/>
+  <text x="461" y="558" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="700" class="zh">提取与校验工具链</text>
+  <text x="461" y="579" text-anchor="middle" fill="#94A3B8" font-size="12" class="mono">tools/*.py + i18n/</text>
+
+  <line x1="576" y1="562" x2="624" y2="562" stroke="#D4A44C" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+
+  <rect x="632" y="534" width="224" height="56" rx="10" fill="#2A1720" stroke="#C92A3B"/>
+  <text x="744" y="558" text-anchor="middle" fill="#FFF1F2" font-size="15" font-weight="700" class="zh">上游重编译 + 补丁</text>
+  <text x="744" y="579" text-anchor="middle" fill="#FDA4AF" font-size="12" class="mono">1db0f0c + hg_zh_mvp.patch</text>
+
+  <line x1="860" y1="562" x2="908" y2="562" stroke="#D4A44C" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+
+  <rect x="916" y="534" width="212" height="56" rx="10" fill="#132A29" stroke="#14B8A6"/>
+  <text x="1022" y="558" text-anchor="middle" fill="#ECFEFF" font-size="15" font-weight="700" class="zh">便携中文 PC 版</text>
+  <text x="1022" y="579" text-anchor="middle" fill="#99F6E4" font-size="12" class="mono">4K · 60FPS · Wide · FSR</text>
+
+  <!-- Footer -->
+  <text x="58" y="640" fill="#94A3B8" font-size="12.5" class="mono">metalmouse2022-dev/HauntingGround-Recomp-chn-localization  ·  Base: N900x4/HauntingGround-Recomp-Project (1db0f0c)</text>
+  <text x="1142" y="640" text-anchor="end" fill="#D4A44C" font-size="12.5" font-weight="700" class="mono">MITNC-1.1 / Patches: GPL-3.0</text>
+</svg>

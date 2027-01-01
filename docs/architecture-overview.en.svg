@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0E14"/>
+      <stop offset="55%" stop-color="#111621"/>
+      <stop offset="100%" stop-color="#180E14"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D4A44C"/>
+      <stop offset="60%" stop-color="#C92A3B"/>
+      <stop offset="100%" stop-color="#D4A44C" stop-opacity="0.25"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D4A44C"/>
+    </marker>
+    <style>
+      .en { font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif; }
+      .mono { font-family: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace; }
+    </style>
+  </defs>
+
+  <!-- Base Card -->
+  <rect x="0" y="0" width="1200" height="680" rx="22" fill="url(#bg)"/>
+  <rect x="14" y="14" width="1172" height="652" rx="16" fill="none" stroke="#2D3748" stroke-width="1.5"/>
+
+  <!-- Subtle Gothic corner accents -->
+  <path d="M 32 56 L 32 32 L 56 32" fill="none" stroke="#D4A44C" stroke-width="2" opacity="0.7"/>
+  <path d="M 1144 32 L 1168 32 L 1168 56" fill="none" stroke="#D4A44C" stroke-width="2" opacity="0.7"/>
+  <path d="M 32 630 L 32 652 L 56 652" fill="none" stroke="#C92A3B" stroke-width="2" opacity="0.7"/>
+  <path d="M 1144 652 L 1168 652 L 1168 630" fill="none" stroke="#C92A3B" stroke-width="2" opacity="0.7"/>
+
+  <!-- Top Header -->
+  <rect x="48" y="42" width="218" height="30" rx="15" fill="#1F2937" stroke="#D4A44C" stroke-width="1.2"/>
+  <text x="157" y="62" text-anchor="middle" fill="#F5D08A" font-size="13" font-weight="700" class="mono">PS2 STATIC RECOMP · PC</text>
+
+  <rect x="920" y="42" width="232" height="30" rx="15" fill="#2A1219" stroke="#C92A3B" stroke-width="1.2"/>
+  <text x="1036" y="62" text-anchor="middle" fill="#FFCBD1" font-size="12.5" font-weight="700" class="en">ZERO ASSETS · PC VERIFIED</text>
+
+  <text x="48" y="114" fill="#F8FAFC" font-size="33" font-weight="800" class="en">Haunting Ground PC Recomp — Localization Architecture</text>
+  <text x="48" y="146" fill="#CBD5E1" font-size="15.5" class="en">Zero Disc Mod  ·  117/168 Stage PACs  ·  1,555 Local Entries  ·  1280×896 Vulkan Overlay  ·  Portable Launcher</text>
+  <rect x="48" y="164" width="1104" height="2.5" rx="1.2" fill="url(#goldLine)"/>
+
+  <!-- Middle 3 Cards -->
+  <!-- Card 1 -->
+  <rect x="48" y="190" width="352" height="292" rx="14" fill="#141B27" stroke="#334155" stroke-width="1.5"/>
+  <rect x="48" y="190" width="352" height="6" rx="3" fill="#D4A44C"/>
+  <text x="72" y="230" fill="#F5D08A" font-size="13" font-weight="700" class="mono">01 · EXTRACTION &amp; PARSING</text>
+  <text x="72" y="262" fill="#F8FAFC" font-size="20.5" font-weight="700" class="en">Static Extraction &amp; Tags</text>
+
+  <circle cx="80" cy="300" r="3.5" fill="#D4A44C"/>
+  <text x="94" y="305" fill="#E2E8F0" font-size="14" class="en">MSG_BASE/SUB/END + 117/168 PACs</text>
+  <circle cx="80" cy="336" r="3.5" fill="#D4A44C"/>
+  <text x="94" y="341" fill="#E2E8F0" font-size="14" class="en">Fixes 0-offset stop &amp; back-jump tables</text>
+  <circle cx="80" cy="372" r="3.5" fill="#D4A44C"/>
+  <text x="94" y="377" fill="#E2E8F0" font-size="14" class="en">Unique EN: 1,029 → 1,498 (+469)</text>
+  <circle cx="80" cy="408" r="3.5" fill="#D4A44C"/>
+  <text x="94" y="413" fill="#E2E8F0" font-size="14" class="en">Bypasses SLPM custom .TEX pages</text>
+
+  <rect x="72" y="434" width="304" height="30" rx="6" fill="#0D121B" stroke="#2D3748"/>
+  <text x="224" y="454" text-anchor="middle" fill="#93C5FD" font-size="12.5" class="mono">{C:0x02} {C:0x0F:} {VAR:n} {ACT:n}</text>
+
+  <!-- Card 2 -->
+  <rect x="424" y="190" width="352" height="292" rx="14" fill="#141B27" stroke="#334155" stroke-width="1.5"/>
+  <rect x="424" y="190" width="352" height="6" rx="3" fill="#C92A3B"/>
+  <text x="448" y="230" fill="#FDA4AF" font-size="13" font-weight="700" class="mono">02 · EE HOOK &amp; VULKAN LAYER</text>
+  <text x="448" y="262" fill="#F8FAFC" font-size="20.5" font-weight="700" class="en">Master Hook &amp; HD Overlay</text>
+
+  <circle cx="456" cy="300" r="3.5" fill="#C92A3B"/>
+  <text x="470" y="305" fill="#E2E8F0" font-size="14" class="en">FN_LINE 0x382d30 + keycaps chain</text>
+  <circle cx="456" cy="336" r="3.5" fill="#C92A3B"/>
+  <text x="470" y="341" fill="#E2E8F0" font-size="14" class="en">MAX_PG=128 · prompt ▼ · cursor ▶</text>
+  <circle cx="456" cy="372" r="3.5" fill="#C92A3B"/>
+  <text x="470" y="377" fill="#E2E8F0" font-size="14" class="en">Widescreen cx=320 (fixes -63px drift)</text>
+  <circle cx="456" cy="408" r="3.5" fill="#C92A3B"/>
+  <text x="470" y="413" fill="#E2E8F0" font-size="14" class="en">Mutex double-buf + zbuf 3-slot fix</text>
+
+  <rect x="448" y="434" width="304" height="30" rx="6" fill="#0D121B" stroke="#2D3748"/>
+  <text x="600" y="454" text-anchor="middle" fill="#FCA5A5" font-size="12.5" class="mono">1280×896 RGBA8 · zh_blend.comp</text>
+
+  <!-- Card 3 -->
+  <rect x="800" y="190" width="352" height="292" rx="14" fill="#141B27" stroke="#334155" stroke-width="1.5"/>
+  <rect x="800" y="190" width="352" height="6" rx="3" fill="#14B8A6"/>
+  <text x="824" y="230" fill="#5EEAD4" font-size="13" font-weight="700" class="mono">03 · PORTABLE &amp; COMPLIANCE</text>
+  <text x="824" y="262" fill="#F8FAFC" font-size="20.5" font-weight="700" class="en">Portable Pack &amp; Licensing</text>
+
+  <circle cx="832" cy="300" r="3.5" fill="#14B8A6"/>
+  <text x="846" y="305" fill="#E2E8F0" font-size="14" class="en">No-console launcher_zh.c wrapper</text>
+  <circle cx="832" cy="336" r="3.5" fill="#14B8A6"/>
+  <text x="846" y="341" fill="#E2E8F0" font-size="14" class="en">100% relative paths, zero C: writes</text>
+  <circle cx="832" cy="372" r="3.5" fill="#14B8A6"/>
+  <text x="846" y="377" fill="#E2E8F0" font-size="14" class="en">NTFS hardlinks save SSD writes</text>
+  <circle cx="832" cy="408" r="3.5" fill="#14B8A6"/>
+  <text x="846" y="413" fill="#E2E8F0" font-size="14" class="en">Original MITNC-1.1 / Patch GPL-3.0</text>
+
+  <rect x="824" y="434" width="304" height="30" rx="6" fill="#0D121B" stroke="#2D3748"/>
+  <text x="976" y="454" text-anchor="middle" fill="#5EEAD4" font-size="12.5" class="mono">0 ISO · 0 EXE · 0 Script Corpus</text>
+
+  <!-- Bottom Pipeline Strip -->
+  <rect x="48" y="510" width="1104" height="104" rx="14" fill="#101722" stroke="#2B3749" stroke-width="1.2"/>
+
+  <rect x="72" y="534" width="218" height="56" rx="10" fill="#1B2434" stroke="#475569"/>
+  <text x="181" y="558" text-anchor="middle" fill="#F8FAFC" font-size="14.5" font-weight="700" class="en">User-Supplied US ISO</text>
+  <text x="181" y="579" text-anchor="middle" fill="#94A3B8" font-size="12" class="mono">SLUS-21075 v1.01</text>
+
+  <line x1="294" y1="562" x2="342" y2="562" stroke="#D4A44C" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+
+  <rect x="350" y="534" width="222" height="56" rx="10" fill="#1B2434" stroke="#475569"/>
+  <text x="461" y="558" text-anchor="middle" fill="#F8FAFC" font-size="14.5" font-weight="700" class="en">Extract &amp; QA Toolchain</text>
+  <text x="461" y="579" text-anchor="middle" fill="#94A3B8" font-size="12" class="mono">tools/*.py + i18n/</text>
+
+  <line x1="576" y1="562" x2="624" y2="562" stroke="#D4A44C" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+
+  <rect x="632" y="534" width="224" height="56" rx="10" fill="#2A1720" stroke="#C92A3B"/>
+  <text x="744" y="558" text-anchor="middle" fill="#FFF1F2" font-size="14.5" font-weight="700" class="en">Upstream + Patch</text>
+  <text x="744" y="579" text-anchor="middle" fill="#FDA4AF" font-size="12" class="mono">1db0f0c + hg_zh_mvp.patch</text>
+
+  <line x1="860" y1="562" x2="908" y2="562" stroke="#D4A44C" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+
+  <rect x="916" y="534" width="212" height="56" rx="10" fill="#132A29" stroke="#14B8A6"/>
+  <text x="1022" y="558" text-anchor="middle" fill="#ECFEFF" font-size="14.5" font-weight="700" class="en">Portable PC Build</text>
+  <text x="1022" y="579" text-anchor="middle" fill="#99F6E4" font-size="12" class="mono">4K · 60FPS · Wide · FSR</text>
+
+  <!-- Footer -->
+  <text x="58" y="640" fill="#94A3B8" font-size="12.5" class="mono">metalmouse2022-dev/HauntingGround-Recomp-chn-localization  ·  Base: N900x4/HauntingGround-Recomp-Project (1db0f0c)</text>
+  <text x="1142" y="640" text-anchor="end" fill="#D4A44C" font-size="12.5" font-weight="700" class="mono">MITNC-1.1 / Patches: GPL-3.0</text>
+</svg>

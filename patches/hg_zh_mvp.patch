@@ -1,0 +1,353 @@
+diff --git a/recomp/Makefile b/recomp/Makefile
+index bcbeaeb..8ddbb95 100644
+--- a/recomp/Makefile
++++ b/recomp/Makefile
+@@ -49,6 +49,10 @@ $(O)/options.o: game/options.c game/guest.h ee_runtime.h hle.h settings.h hdtex.
+ 	@mkdir -p $(O); $(CC) $(RTFLAGS) -c $< -o $@
+ $(O)/keycaps.o: game/keycaps.c game/guest.h ee_runtime.h hle.h settings.h
+ 	@mkdir -p $(O); $(CC) $(RTFLAGS) -c $< -o $@
++$(O)/zh_text.o: game/zh_text.c game/zh_text.h game/guest.h ee_runtime.h hle.h
++	@mkdir -p $(O); $(CC) $(RTFLAGS) -c $< -o $@
++$(O)/zh_render.o: game/zh_render.c game/zh_text.h hle.h third_party/stb_truetype.h
++	@mkdir -p $(O); $(CC) $(RTFLAGS) -O2 -c $< -o $@
+ $(O)/gs.o: gs.c ee_runtime.h hle.h compat.h gsvk.h settings.h hdtex.h
+ 	@mkdir -p $(O); $(CC) $(RTFLAGS) $(VK_CFLAGS) -O2 -ffp-contract=off -c $< -o $@
+ gen/gs_sprite_spv.h: vk/gs_sprite.comp
+@@ -61,7 +65,9 @@ gen/gs_fsr_easu_spv.h: vk/fsr.comp third_party/fsr1/ffx_a.h third_party/fsr1/ffx
+ 	glslangValidator -V --target-env vulkan1.1 -DEASU -Ithird_party/fsr1 --vn gs_fsr_easu_spv -o $@ $<
+ gen/gs_fsr_rcas_spv.h: vk/fsr.comp third_party/fsr1/ffx_a.h third_party/fsr1/ffx_fsr1.h
+ 	glslangValidator -V --target-env vulkan1.1 -DRCAS -Ithird_party/fsr1 --vn gs_fsr_rcas_spv -o $@ $<
+-$(O)/gsvk.o: gsvk.c gsvk.h gen/gs_sprite_spv.h gen/gs_batch_spv.h gen/gs_batchc_spv.h gen/gs_fsr_easu_spv.h gen/gs_fsr_rcas_spv.h ee_runtime.h hle.h settings.h
++gen/zh_blend_spv.h: vk/zh_blend.comp
++	glslangValidator -V --target-env vulkan1.1 --vn zh_blend_spv -o $@ $<
++$(O)/gsvk.o: gsvk.c gsvk.h game/zh_text.h gen/gs_sprite_spv.h gen/gs_batch_spv.h gen/gs_batchc_spv.h gen/gs_fsr_easu_spv.h gen/gs_fsr_rcas_spv.h gen/zh_blend_spv.h ee_runtime.h hle.h settings.h
+ 	@mkdir -p $(O); $(CC) $(RTFLAGS) -c $< -o $@
+ $(O)/hdtex.o: hdtex.c hdtex.h settings.h ee_runtime.h hle.h third_party/stb_image.h
+ 	@mkdir -p $(O); $(CC) $(RTFLAGS) $(VK_CFLAGS) -O2 -c $< -o $@
+@@ -89,7 +95,7 @@ $(O)/compat.o: compat.c compat.h ee_runtime.h hle.h
+ 	@mkdir -p $(O); $(CC) $(RTFLAGS) -c $< -o $@
+ $(O)/glibc23.o: glibc23.c
+ 	@mkdir -p $(O); $(CC) $(RTFLAGS) -c $< -o $@
+-$(EXE): $(GENOBJ) $(O)/runtime.o $(O)/hle.o $(O)/interp.o $(O)/iop_pad_mc.o $(O)/overrides.o $(O)/options.o $(O)/keycaps.o $(O)/settings.o $(O)/gs.o $(O)/dmac.o $(O)/host_sdl.o $(O)/vu1.o $(O)/vu1_ref.o $(O)/ipu.o $(O)/iop_cpu.o $(O)/iop_kernel.o $(O)/spu2.o $(O)/compat.o $(O)/hdtex.o $(VK_OBJ) $(OS_OBJ)
++$(EXE): $(GENOBJ) $(O)/runtime.o $(O)/hle.o $(O)/interp.o $(O)/iop_pad_mc.o $(O)/overrides.o $(O)/options.o $(O)/keycaps.o $(O)/zh_text.o $(O)/zh_render.o $(O)/settings.o $(O)/gs.o $(O)/dmac.o $(O)/host_sdl.o $(O)/vu1.o $(O)/vu1_ref.o $(O)/ipu.o $(O)/iop_cpu.o $(O)/iop_kernel.o $(O)/spu2.o $(O)/compat.o $(O)/hdtex.o $(VK_OBJ) $(OS_OBJ)
+ 	$(CC) $(LDFLAGS_OS) -o $@ $^ -lm -lpthread $(SDL_LIBS) $(VK_LIBS)
+ clean:
+ 	rm -rf $(O) $(EXE)
+diff --git a/recomp/game/keycaps.c b/recomp/game/keycaps.c
+index 379716e..6d1895a 100644
+--- a/recomp/game/keycaps.c
++++ b/recomp/game/keycaps.c
+@@ -107,7 +107,7 @@ static int flatten(uint32_t p, Flat *f) {
+ /* ------------------------------------------------------------------ the hooks */
+ static int inside;   /* the hooks call the hooked functions: no second pass on the copy */
+ 
+-static int hk_line(Ctx *c) {   /* 0x382d30(text): a line, obj+0x2c elements from obj+0x28 */
++int keycaps_on_fn_line(Ctx *c) {   /* 0x382d30(text): a line, obj+0x2c elements from obj+0x28 */
+     if (inside || !kb_mode()) return 0;
+     const uint32_t obj = c->r[4].u32[0], str = rd32(obj + T_STR);
+     if (!str) return 0;
+@@ -198,7 +198,7 @@ static int hk_glyph(Ctx *c) {   /* 0x381bb0(text, x, y, w, h, colour, p): one ch
+    one wider, so the two never overlap. */
+ static struct { uint32_t obj; int x, y, shift; } last;   /* the last text widened by a keycap */
+ static int advance(uint8_t ch, int size) { const uint8_t t = rd8(WIDTH_TABLE + (ch - 0x20)); return ((16 - (t >> 4)) * size >> 4) + 1; }
+-static int hk_text(Ctx *c) {   /* 0x384650(text, x, y, colour, str, ...) */
++int keycaps_on_fn_text(Ctx *c) {   /* 0x384650(text, x, y, colour, str, ...) */
+     if (!kb_mode()) return 0;
+     const uint32_t obj = c->r[4].u32[0], str = c->r[8].u32[0];
+     const int x = (int32_t)c->r[5].u32[0], y = (int32_t)c->r[6].u32[0], size = (int32_t)c->r[11].u32[0];
+@@ -217,8 +217,8 @@ static int hk_text(Ctx *c) {   /* 0x384650(text, x, y, colour, str, ...) */
+ }
+ 
+ void keycaps_init(void) {
+-    set_hook(FN_TEXT, hk_text);
+-    set_hook(FN_LINE, hk_line);
++    set_hook(FN_LINE, keycaps_on_fn_line);
+     set_hook(FN_WIDTH, hk_width);
+     set_hook(FN_GLYPH, hk_glyph);
++    set_hook(FN_TEXT, keycaps_on_fn_text);
+ }
+diff --git a/recomp/game/options.c b/recomp/game/options.c
+index 0d5efe2..e137edb 100644
+--- a/recomp/game/options.c
++++ b/recomp/game/options.c
+@@ -592,6 +592,8 @@ static int hk_choose_row(Ctx *c) {   /* 0x393bd0(obj) */
+     return 1;
+ }
+ static int hk_draw_page(Ctx *c) {   /* 0x391450(obj, editing): from any state while our rows are shown */
++    extern void zh_text_mark_options(void);
++    zh_text_mark_options();
+     const uint32_t obj = c->r[4].u32[0];
+     const int row = rd8(obj + O_ROW);
+     if (row < 5) return 0;
+diff --git a/recomp/gs.c b/recomp/gs.c
+index 3e5ac6f..8a5a96d 100644
+--- a/recomp/gs.c
++++ b/recomp/gs.c
+@@ -3319,6 +3319,7 @@ int gs_display(uint32_t *out, int maxw, int maxh, int *pw, int *ph) {
+     return ok;
+ }
+ float gs_wide_factor(void) { return wide_k_game; }   /* game thread (the camera hook): the factor of this frame */
++int gs_wide_disp_w(void) { return wide_disp_w; }
+ void gs_vblank(uint64_t vb) {
+     /* the renderer configuration wanted from this VBlank on (settings): factor | interpolation << 8 | widescreen factor
+        (float bits) << 32. The widescreen factor goes with the VBlank so that the GS thread squeezes the 2D of exactly
+diff --git a/recomp/gsvk.c b/recomp/gsvk.c
+index c8ebbf5..faaf787 100644
+--- a/recomp/gsvk.c
++++ b/recomp/gsvk.c
+@@ -19,6 +19,8 @@
+ #include "gen/gs_batchc_spv.h"
+ #include "gen/gs_fsr_easu_spv.h"
+ #include "gen/gs_fsr_rcas_spv.h"
++#include "gen/zh_blend_spv.h"
++#include "game/zh_text.h"
+ #include <time.h>
+ #include <pthread.h>
+ #include <stdatomic.h>
+@@ -993,9 +995,11 @@ static int fsr_mkimg(int i, int w, int h, VkImageUsageFlags u) {
+         .subresourceRange = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1 } };
+     return !vkCreateImageView(dev, &vi, 0, &fview[i]);
+ }
++static VkImageView zh_bound_dst;
+ static void fsr_free(void) {
+     for (int i = 0; i < 3; i++) { if (fview[i]) vkDestroyImageView(dev, fview[i], 0); if (fimg[i]) vkDestroyImage(dev, fimg[i], 0); if (fmem[i]) vkFreeMemory(dev, fmem[i], 0); fview[i] = 0; fimg[i] = 0; fmem[i] = 0; }
+     fsr_w = fsr_h = fsr_ow = fsr_oh = 0;
++    zh_bound_dst = 0;
+ }
+ /* the pipelines once (fsr_state 1, or -1: FSR not possible here), the images for a picture of w x h shown at ow x oh */
+ static int fsr_ready(int w, int h, int ow, int oh) {
+@@ -1034,7 +1038,7 @@ static int fsr_ready(int w, int h, int ow, int oh) {
+     if (shared_q) pthread_mutex_unlock(&qmx);
+     fsr_free();
+     if (!fsr_mkimg(0, w, h, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT) || !fsr_mkimg(1, ow, oh, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_SAMPLED_BIT)
+-        || !fsr_mkimg(2, ow, oh, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT)) { fsr_free(); return 0; }
++        || !fsr_mkimg(2, ow, oh, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT)) { fsr_free(); return 0; }
+     VkDescriptorImageInfo ii[4] = { { fsamp, fview[0], VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL }, { 0, fview[1], VK_IMAGE_LAYOUT_GENERAL },
+                                     { fsamp, fview[1], VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL }, { 0, fview[2], VK_IMAGE_LAYOUT_GENERAL } };
+     VkWriteDescriptorSet wr[4];
+@@ -1046,6 +1050,91 @@ static int fsr_ready(int w, int h, int ow, int oh) {
+     return 1;
+ }
+ static Buf fsr_dump_buf, fsr_dump_in; static int fsr_dump_w, fsr_dump_h, fsr_dump_iw, fsr_dump_ih; static char fsr_dump_fn[512];
++/* 中文覆盖层（vk/zh_blend.comp）：复用 fimg[2]（rw x rh）做 RGBA Alpha 混合，不碰 F3 ovimg */
++static VkDescriptorSetLayout zdsl; static VkPipelineLayout zpl; static VkPipeline zpipe;
++static VkDescriptorPool zdp; static VkDescriptorSet zds; static VkSampler zsamp;
++static VkImage zimg; static VkDeviceMemory zmem; static VkImageView zview; static Buf zbuf;
++static int zh_vk_state; static uint64_t zh_last_ver;
++static int zh_vk_ready(void) {
++    if (zh_vk_state) return zh_vk_state > 0;
++    zh_vk_state = -1;
++    VkDescriptorSetLayoutBinding lb[2] = {
++        { 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_COMPUTE_BIT, 0 },
++        { 1, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1, VK_SHADER_STAGE_COMPUTE_BIT, 0 }
++    };
++    VkDescriptorSetLayoutCreateInfo dli = { .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, .bindingCount = 2, .pBindings = lb };
++    VkPushConstantRange pcr = { VK_SHADER_STAGE_COMPUTE_BIT, 0, 16 };
++    VkPipelineLayoutCreateInfo pli = { .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = 1, .pSetLayouts = &zdsl, .pushConstantRangeCount = 1, .pPushConstantRanges = &pcr };
++    if (vkCreateDescriptorSetLayout(dev, &dli, 0, &zdsl) || vkCreatePipelineLayout(dev, &pli, 0, &zpl)) return 0;
++    VkShaderModuleCreateInfo smi = { .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, .codeSize = sizeof zh_blend_spv, .pCode = zh_blend_spv };
++    VkShaderModule sm; if (vkCreateShaderModule(dev, &smi, 0, &sm)) return 0;
++    VkComputePipelineCreateInfo cpi = { .sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO, .layout = zpl,
++        .stage = { .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_COMPUTE_BIT, .module = sm, .pName = "main" } };
++    VkResult r = vkCreateComputePipelines(dev, VK_NULL_HANDLE, 1, &cpi, 0, &zpipe);
++    vkDestroyShaderModule(dev, sm, 0);
++    if (r) return 0;
++    if (!mkbuf(&zbuf, (VkDeviceSize)NFR * ZH_OV_W * ZH_OV_H * 4, VK_BUFFER_USAGE_TRANSFER_SRC_BIT)) return 0;
++    VkImageCreateInfo ii = { .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .imageType = VK_IMAGE_TYPE_2D, .format = VK_FORMAT_R8G8B8A8_UNORM,
++        .extent = { ZH_OV_W, ZH_OV_H, 1 }, .mipLevels = 1, .arrayLayers = 1, .samples = VK_SAMPLE_COUNT_1_BIT,
++        .tiling = VK_IMAGE_TILING_OPTIMAL, .usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
++        .sharingMode = VK_SHARING_MODE_EXCLUSIVE, .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED };
++    if (vkCreateImage(dev, &ii, 0, &zimg)) return 0;
++    VkMemoryRequirements mr; vkGetImageMemoryRequirements(dev, zimg, &mr);
++    VkMemoryAllocateInfo ai = { .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = mr.size, .memoryTypeIndex = memtype(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) };
++    if (ai.memoryTypeIndex == UINT32_MAX || vkAllocateMemory(dev, &ai, 0, &zmem)) return 0;
++    vkBindImageMemory(dev, zimg, zmem, 0);
++    VkImageViewCreateInfo vi = { .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = zimg, .viewType = VK_IMAGE_VIEW_TYPE_2D,
++        .format = VK_FORMAT_R8G8B8A8_UNORM, .subresourceRange = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1 } };
++    if (vkCreateImageView(dev, &vi, 0, &zview)) return 0;
++    VkSamplerCreateInfo sci = { .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, .magFilter = VK_FILTER_LINEAR, .minFilter = VK_FILTER_LINEAR,
++        .mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST, .addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
++        .addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, .addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE };
++    VkDescriptorPoolSize ps[2] = { { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1 }, { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1 } };
++    VkDescriptorPoolCreateInfo dpi = { .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, .maxSets = 1, .poolSizeCount = 2, .pPoolSizes = ps };
++    VkDescriptorSetAllocateInfo dai = { .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO, .descriptorSetCount = 1, .pSetLayouts = &zdsl };
++    if (vkCreateSampler(dev, &sci, 0, &zsamp) || vkCreateDescriptorPool(dev, &dpi, 0, &zdp)) return 0;
++    dai.descriptorPool = zdp; if (vkAllocateDescriptorSets(dev, &dai, &zds)) return 0;
++    zh_vk_state = 1;
++    L("GSVK: 中文高清覆盖层 ready (%dx%d)\n", ZH_OV_W, ZH_OV_H);
++    return 1;
++}
++static void zh_vk_blend(VkCommandBuffer cb, int f, const uint32_t *ov, uint64_t ver, int rw, int rh) {
++    if (!ov || !zh_vk_ready()) return;
++    if (ver != zh_last_ver) {
++        const size_t fbytes = (size_t)ZH_OV_W * ZH_OV_H * 4;
++        ring_put((uint8_t *)zbuf.p + (size_t)f * fbytes, ov, fbytes);
++        imgbar(cb, zimg, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
++        VkBufferImageCopy r = { .bufferOffset = (VkDeviceSize)f * fbytes, .imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 }, .imageExtent = { ZH_OV_W, ZH_OV_H, 1 } };
++        vkCmdCopyBufferToImage(cb, zbuf.b, zimg, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &r);
++        imgbar(cb, zimg, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
++        zh_last_ver = ver;
++    }
++    if (zh_bound_dst != fview[2]) {
++        VkDescriptorImageInfo ii[2] = { { zsamp, zview, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL }, { 0, fview[2], VK_IMAGE_LAYOUT_GENERAL } };
++        VkWriteDescriptorSet wr[2] = {
++            { .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = zds, .dstBinding = 0, .descriptorCount = 1, .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, .pImageInfo = &ii[0] },
++            { .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = zds, .dstBinding = 1, .descriptorCount = 1, .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, .pImageInfo = &ii[1] }
++        };
++        vkUpdateDescriptorSets(dev, 2, wr, 0, 0);
++        zh_bound_dst = fview[2];
++    }
++    extern int gs_wide_disp_w(void);
++    const double wk = (double)settings_wide_factor();
++    const double cx = (double)gs_wide_disp_w() * 0.5;
++    int safe_w = (int)(rw * wk + 0.5);
++    if (safe_w > rw) safe_w = rw;
++    int zx0 = (int)(rw * (cx / 512.0) * (1.0 - wk) + 0.5);
++    if (zx0 < 0) zx0 = 0;
++    if (zx0 + safe_w > rw) safe_w = rw - zx0;
++    { static int lrw, lrh, lzx, lsw; if (rw != lrw || rh != lrh || zx0 != lzx || safe_w != lsw) { lrw = rw; lrh = rh; lzx = zx0; lsw = safe_w; L("GSVK: zh_blend rect rw=%d rh=%d zx0=%d safe_w=%d cx=%.0f wide_k=%.4f\n", rw, rh, zx0, safe_w, cx, wk); } }
++    int pc[4] = { zx0, safe_w, rh, 0 };
++    imgbar(cb, fimg[2], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL, VK_ACCESS_TRANSFER_READ_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
++    vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, zpipe);
++    vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_COMPUTE, zpl, 0, 1, &zds, 0, 0);
++    vkCmdPushConstants(cb, zpl, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof pc, pc);
++    vkCmdDispatch(cb, (uint32_t)(rw + 7) / 8, (uint32_t)(rh + 7) / 8, 1);
++    imgbar(cb, fimg[2], VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_ACCESS_SHADER_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
++}
+ static uint32_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+ /* record FSR from picture image src (TRANSFER_SRC_OPTIMAL, w x h) into fout (left TRANSFER_SRC_OPTIMAL): FsrEasuCon and
+    FsrRcasCon's float constants (ffx_fsr1.h), the input the whole image */
+@@ -1129,6 +1218,20 @@ uint64_t gsvk_present(int k, uint64_t id, const uint32_t *ov, int ovw, int ovh,
+         const int pw = pic[ucur].w, ph = pic[ucur].h;
+         const int fsr = settings_ui_upscaler(&sharp) && rw >= pw && rh >= ph && (rw > pw || rh > ph) && fsr_ready(pw, ph, rw, rh);
+         if (fsr) fsr_record(cb, pic[ucur].img, pw, ph, rw, rh, sharp);
++        int zow = 0, zoh = 0; uint64_t zver = 0;
++        const uint32_t *zov = zh_overlay_build(&zow, &zoh, &zver);
++        int use_f2 = fsr;
++        if (zov && fsr_ready(pw, ph, rw, rh)) {
++            if (!use_f2) {
++                imgbar(cb, fimg[2], VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
++                VkImageBlit bz = { .srcSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 }, .srcOffsets = { { 0, 0, 0 }, { pw, ph, 1 } },
++                                   .dstSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 }, .dstOffsets = { { 0, 0, 0 }, { rw, rh, 1 } } };
++                vkCmdBlitImage(cb, pic[ucur].img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, fimg[2], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &bz, VK_FILTER_LINEAR);
++                imgbar(cb, fimg[2], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
++                use_f2 = 1;
++            }
++            zh_vk_blend(cb, f, zov, zver, rw, rh);
++        }
+         {   /* HG_FSRDUMP=FILE:VB (debugging): the window's picture once it shows VBlank VB, as PPMs: FILE (FSR's output, or
+                the blit's) and FILE.in.ppm (the picture) */
+             static const char *dp = (const char *)1; static long dn; static int done;
+@@ -1156,9 +1259,9 @@ uint64_t gsvk_present(int k, uint64_t id, const uint32_t *ov, int ovw, int ovh,
+                 }
+             }
+         }
+-        VkImageBlit b = { .srcSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 }, .srcOffsets = { { 0, 0, 0 }, { fsr ? rw : pw, fsr ? rh : ph, 1 } },
++        VkImageBlit b = { .srcSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 }, .srcOffsets = { { 0, 0, 0 }, { use_f2 ? rw : pw, use_f2 ? rh : ph, 1 } },
+                           .dstSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 }, .dstOffsets = { { x0, y0, 0 }, { x0 + rw, y0 + rh, 1 } } };
+-        vkCmdBlitImage(cb, fsr ? fimg[2] : pic[ucur].img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, fsr ? VK_FILTER_NEAREST : VK_FILTER_LINEAR);
++        vkCmdBlitImage(cb, use_f2 ? fimg[2] : pic[ucur].img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, use_f2 ? VK_FILTER_NEAREST : VK_FILTER_LINEAR);
+     }
+     if (ov) {   /* the F3 overlay: 4 picture pixels from the corner, scaled with the picture */
+         ring_put((uint8_t *)ovbuf.p + (size_t)f * OVW * OVH * 4, ov, (size_t)ovw * ovh * 4);
+diff --git a/recomp/host_sdl.c b/recomp/host_sdl.c
+index edb68a8..1600793 100644
+--- a/recomp/host_sdl.c
++++ b/recomp/host_sdl.c
+@@ -456,6 +456,8 @@ static uint64_t ui_present(void) {   /* the timer's way: the next picture (or th
+         const int lw = (int)(448 * settings_display_aspect() + 0.5); static int last_lw;
+         if (lw != last_lw) { SDL_RenderSetLogicalSize(ren, lw, 448); last_lw = lw; }
+     }
++    { extern void zh_overlay_paint_rgba(uint32_t *dst, int dw, int dh, double display_aspect);
++      zh_overlay_paint_rgba(frame, w, h, settings_display_aspect()); }
+     ov_paint(frame, w, h);
+     SDL_UpdateTexture(tex, 0, frame, w * 4);
+     SDL_RenderClear(ren); SDL_RenderCopy(ren, tex, 0, 0); SDL_RenderPresent(ren);
+diff --git a/recomp/overrides.c b/recomp/overrides.c
+index e9de98b..4b3dc48 100644
+--- a/recomp/overrides.c
++++ b/recomp/overrides.c
+@@ -83,11 +83,31 @@ static int ov_view_screen(Ctx *c) {
+     if (ra == 0x122888 || ra == 0x1228c8) { const float k = gs_wide_factor(); if (k != 1.0f) c->f[13] *= k; }
+     return 0;
+ }
++static int ov_title_back_zh(Ctx *c) {
++    (void)c;
++    extern void zh_text_mark_title(void);
++    zh_text_mark_title();
++    return 0;
++}
++static int ov_frame_begin_zh(Ctx *c) {
++    extern void zh_text_commit_frame(void);
++    extern FILE *hle_prof(void);
++    zh_text_commit_frame();
++    if (hle_prof()) return ov_frame_begin(c);
++    return 0;
++}
+ void overrides_init(void) {
+     set_hook(0x10e2b8, ov_view_screen);
+-    { extern FILE *hle_prof(void); if (hle_prof()) { set_hook(0x1b86a0, ov_frame_begin); set_hook(0x1b8750, ov_frame_end); set_hook(0x2700e8, ov_rpc_call); } }
++    { extern FILE *hle_prof(void); if (hle_prof()) { set_hook(0x1b8750, ov_frame_end); set_hook(0x2700e8, ov_rpc_call); } }
++    set_hook(0x1b86a0, ov_frame_begin_zh);
++    set_hook(0x1bb010, ov_title_back_zh);   /* TITLE_BACK.BIN 每帧上传：精确覆盖 PRESS START 与标题主菜单 */
+     extern void options_init(void); options_init();
+     extern void keycaps_init(void); keycaps_init();
++    extern int keycaps_on_fn_line(Ctx *c);
++    extern void zh_text_set_prev_hook(RecHook prev);
++    extern void zh_text_init(void);
++    zh_text_set_prev_hook(keycaps_on_fn_line);
++    zh_text_init();
+     const char *m = getenv("HG_MOVIES");
+     movie_skip = m && !strcmp(m, "skip");   /* movies play (IPU emulation); HG_MOVIES=skip skips them */
+     if (getenv("HG_MOVIES_UNTIL")) skip_until = atol(getenv("HG_MOVIES_UNTIL"));
+diff --git a/recomp/runtime.c b/recomp/runtime.c
+index 9a382d2..811ec59 100644
+--- a/recomp/runtime.c
++++ b/recomp/runtime.c
+@@ -36,9 +36,45 @@ static int first_order[MAXF], n_first;
+ static double t_start;
+ int bg_verbose = 1;
+ 
++#ifdef _WIN32
++#include <windows.h>
++#endif
++const char *host_exe_dir(void) {
++    static char dir[1024]; static int init;
++    if (!init) {
++        init = 1;
++#ifdef _WIN32
++        DWORD n = GetModuleFileNameA(NULL, dir, (DWORD)(sizeof dir - 1));
++        if (n > 0 && n < sizeof dir - 1) {
++            dir[n] = 0;
++            char *s1 = strrchr(dir, '\\'), *s2 = strrchr(dir, '/');
++            char *sep = s1 > s2 ? s1 : s2;
++            if (sep) *sep = 0;
++            else strcpy(dir, ".");
++        } else strcpy(dir, ".");
++#else
++        strcpy(dir, ".");
++#endif
++    }
++    return dir;
++}
+ const char *game_path(const char *name) {
+     static char buf[4][1024]; static int k; char *b = buf[k++ & 3];
+-    snprintf(b, 1024, "%s/%s", getenv("HG_GAME_DIR") ? getenv("HG_GAME_DIR") : "../game", name); return b;
++    static char auto_dir[1024]; static int auto_init;
++    const char *dir = getenv("HG_GAME_DIR");
++    if (!dir) {
++        if (!auto_init) {
++            auto_init = 1;
++            char probe[1100];
++            snprintf(probe, sizeof probe, "%s/iso/DATA.CVM", host_exe_dir());
++            FILE *t = fopen(probe, "rb");
++            if (t) { fclose(t); snprintf(auto_dir, sizeof auto_dir, "%s/iso", host_exe_dir()); }
++            else if ((t = fopen("iso/DATA.CVM", "rb")) != NULL) { fclose(t); strcpy(auto_dir, "iso"); }
++            else snprintf(auto_dir, sizeof auto_dir, "%s/../game", host_exe_dir());
++        }
++        dir = auto_dir;
++    }
++    snprintf(b, 1024, "%s/%s", dir, name); return b;
+ }
+ double tprof[8];
+ #ifdef _WIN32
