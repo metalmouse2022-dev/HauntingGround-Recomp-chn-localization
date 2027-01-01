@@ -67,10 +67,53 @@ index 379716e..6d1895a 100644
 +    set_hook(FN_TEXT, keycaps_on_fn_text);
  }
 diff --git a/recomp/game/options.c b/recomp/game/options.c
-index 0d5efe2..e137edb 100644
+index 0d5efe2..92e5dfa 100644
 --- a/recomp/game/options.c
 +++ b/recomp/game/options.c
-@@ -592,6 +592,8 @@ static int hk_choose_row(Ctx *c) {   /* 0x393bd0(obj) */
+@@ -200,7 +200,9 @@ static const int row_icon[NROWS] = {
+ /* the mapping pages: the keyboard has the 16 buttons and the left stick's 4 directions, the controller 16 buttons */
+ static const int map_order[PB_N] = {
+     PB_CROSS, PB_CIRCLE, PB_SQUARE, PB_TRIANGLE, PB_L1, PB_R1, PB_L2, PB_R2, PB_L3, PB_R3,
+-    PB_UP, PB_DOWN, PB_LEFT, PB_RIGHT, PB_START, PB_SELECT, PB_LS_UP, PB_LS_DOWN, PB_LS_LEFT, PB_LS_RIGHT,
++    PB_UP, PB_DOWN, PB_LEFT, PB_RIGHT, PB_START, PB_SELECT,
++    PB_LS_UP, PB_LS_DOWN, PB_LS_LEFT, PB_LS_RIGHT,
++    PB_RS_UP, PB_RS_DOWN, PB_RS_LEFT, PB_RS_RIGHT,
+ };
+ #define MAP_ROWS 10
+ #define MAP_Y(i) (122 + 25 * (i))
+@@ -392,7 +394,8 @@ static void draw_map_page(Draw *d, const Opt *o) {
+     d_text(d, 72, 90, COL_NORMAL, kb ? "KEYBOARD" : "CONTROLLER", 16);
+     if (!kb) d_text_centred(d, 352, 90, COL_NORMAL, pad_type_name(), 16);
+     for (int i = 0; i < n; i++) {
+-        const int col = i / MAP_ROWS, y = MAP_Y(i % MAP_ROWS), x = col ? 272 : 40;
++        const int rows = kb ? 12 : MAP_ROWS;
++        const int col = i / rows, y = kb ? (116 + 21 * (i % rows)) : MAP_Y(i % rows), x = col ? 272 : 40;
+         const int sel = o->row == i, colour = sel ? COL_EDIT : COL_NORMAL;
+         char val[48];
+         if (!kb && i >= E_VIB) {   /* a value: as the display page's rows, the arrows blinking while it changes */
+@@ -540,15 +543,18 @@ static int input(Ctx *c, Opt *o) {
+         o->page = PG_DISPLAY;
+         sound(c, SND_CANCEL);
+     } else if (p & M_UP) {
+-        const int top = o->row - o->row % MAP_ROWS, last = top + MAP_ROWS - 1 < n ? top + MAP_ROWS - 1 : n - 1;
++        const int rows = o->page == PG_KEYBOARD ? 12 : MAP_ROWS;
++        const int top = o->row - o->row % rows, last = top + rows - 1 < n ? top + rows - 1 : n - 1;
+         o->row = o->row == top ? last : o->row - 1;
+         sound(c, SND_MOVE);
+     } else if (p & M_DOWN) {
+-        const int top = o->row - o->row % MAP_ROWS, last = top + MAP_ROWS - 1 < n ? top + MAP_ROWS - 1 : n - 1;
++        const int rows = o->page == PG_KEYBOARD ? 12 : MAP_ROWS;
++        const int top = o->row - o->row % rows, last = top + rows - 1 < n ? top + rows - 1 : n - 1;
+         o->row = o->row == last ? top : o->row + 1;
+         sound(c, SND_MOVE);
+     } else if (p & (M_LEFT | M_RIGHT)) {
+-        const int r = o->row % MAP_ROWS, other = o->row < MAP_ROWS ? MAP_ROWS + r : r;
++        const int rows = o->page == PG_KEYBOARD ? 12 : MAP_ROWS;
++        const int r = o->row % rows, other = o->row < rows ? rows + r : r;
+         o->row = other < n ? other : n - 1;
+         sound(c, SND_MOVE);
+     } else if (p & M_RESET) {
+@@ -592,6 +598,8 @@ static int hk_choose_row(Ctx *c) {   /* 0x393bd0(obj) */
      return 1;
  }
  static int hk_draw_page(Ctx *c) {   /* 0x391450(obj, editing): from any state while our rows are shown */
@@ -251,10 +294,24 @@ index c8ebbf5..faaf787 100644
      if (ov) {   /* the F3 overlay: 4 picture pixels from the corner, scaled with the picture */
          ring_put((uint8_t *)ovbuf.p + (size_t)f * OVW * OVH * 4, ov, (size_t)ovw * ovh * 4);
 diff --git a/recomp/host_sdl.c b/recomp/host_sdl.c
-index edb68a8..1600793 100644
+index edb68a8..42d1f2e 100644
 --- a/recomp/host_sdl.c
 +++ b/recomp/host_sdl.c
-@@ -456,6 +456,8 @@ static uint64_t ui_present(void) {   /* the timer's way: the next picture (or th
+@@ -296,8 +296,12 @@ static void ui_input(void) {
+     if (KEY(PB_LS_RIGHT)) an[2] = 0xFF;
+     if (KEY(PB_LS_UP)) an[3] = 0x00;
+     if (KEY(PB_LS_DOWN)) an[3] = 0xFF;
++    if (KEY(PB_RS_LEFT)) an[0] = 0x00;
++    if (KEY(PB_RS_RIGHT)) an[0] = 0xFF;
++    if (KEY(PB_RS_UP)) an[1] = 0x00;
++    if (KEY(PB_RS_DOWN)) an[1] = 0xFF;
+ #undef KEY
+-    if (held || an[2] != 0x80 || an[3] != 0x80) settings_set_device_live(DEV_KEYBOARD);   /* (the keys stand in for the glyphs in the text) */
++    if (held || an[0] != 0x80 || an[1] != 0x80 || an[2] != 0x80 || an[3] != 0x80) settings_set_device_live(DEV_KEYBOARD);   /* (the keys stand in for the glyphs in the text) */
+     if (pad) {
+         int touch_mapped = 0;
+         for (int b = 0; b < PB_BUTTONS; b++) {
+@@ -456,6 +460,8 @@ static uint64_t ui_present(void) {   /* the timer's way: the next picture (or th
          const int lw = (int)(448 * settings_display_aspect() + 0.5); static int last_lw;
          if (lw != last_lw) { SDL_RenderSetLogicalSize(ren, lw, 448); last_lw = lw; }
      }
@@ -351,3 +408,44 @@ index 9a382d2..811ec59 100644
  }
  double tprof[8];
  #ifdef _WIN32
+diff --git a/recomp/settings.c b/recomp/settings.c
+index c4f3d91..0ae96b0 100644
+--- a/recomp/settings.c
++++ b/recomp/settings.c
+@@ -34,11 +34,13 @@ static const char *const pb_key[PB_N] = {
+     "select", "l3", "r3", "start", "up", "right", "down", "left",
+     "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square",
+     "ls_up", "ls_down", "ls_left", "ls_right",
++    "rs_up", "rs_down", "rs_left", "rs_right",
+ };
+ static const char *const pb_label[PB_N] = {
+     "Select", "L3", "R3", "Start", "Up", "Right", "Down", "Left",
+     "L2", "R2", "L1", "R1", "Triangle", "Circle", "Cross", "Square",
+     "L-stick up", "L-stick down", "L-stick left", "L-stick right",
++    "R-stick up", "R-stick down", "R-stick left", "R-stick right",
+ };
+ const char *settings_button_key(int pb) { return pb >= 0 && pb < PB_N ? pb_key[pb] : "?"; }
+ const char *settings_button_label(int pb) { return pb >= 0 && pb < PB_N ? pb_label[pb] : "?"; }
+@@ -166,6 +168,10 @@ void settings_defaults(Settings *s) {
+     s->kb[PB_LS_DOWN] = 14;     /* K */
+     s->kb[PB_LS_LEFT] = 13;     /* J */
+     s->kb[PB_LS_RIGHT] = 15;    /* L */
++    s->kb[PB_RS_UP] = 23;       /* T */
++    s->kb[PB_RS_DOWN] = 10;     /* G */
++    s->kb[PB_RS_LEFT] = 9;      /* F */
++    s->kb[PB_RS_RIGHT] = 11;    /* H */
+     /* controller */
+     s->pad[PB_CROSS] = 0;
+     s->pad[PB_CIRCLE] = 1;
+diff --git a/recomp/settings.h b/recomp/settings.h
+index 29d7b8c..3105c77 100644
+--- a/recomp/settings.h
++++ b/recomp/settings.h
+@@ -24,6 +24,7 @@ enum {
+     PB_SELECT, PB_L3, PB_R3, PB_START, PB_UP, PB_RIGHT, PB_DOWN, PB_LEFT,
+     PB_L2, PB_R2, PB_L1, PB_R1, PB_TRIANGLE, PB_CIRCLE, PB_CROSS, PB_SQUARE,
+     PB_LS_UP, PB_LS_DOWN, PB_LS_LEFT, PB_LS_RIGHT,
++    PB_RS_UP, PB_RS_DOWN, PB_RS_LEFT, PB_RS_RIGHT,
+     PB_N
+ };
+ #define PB_BUTTONS 16

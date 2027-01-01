@@ -40,6 +40,7 @@ A **zero-ROM-modification, host-side EE master text hook + dedicated `1280×896`
 - **Master-entry Hook & control-code parity**: Hooks `0x382d30` (`FN_LINE`) chained with `keycaps.c`; supports `{C:0x02}` multi-page splitting (`MAX_PG=128`), vector `▼` prompt, `{C:0x0F:XXXX}` highlight cursor `▶`, live `{ACT:n}` button expansion, vector alchemy symbols, and auto line-wrapping for long diary pages.
 - **Widescreen & Vulkan stability fixes**: Fixed true widescreen center `cx = gs_wide_disp_w() * 0.5 = 320` (removing constant `-63 px` left drift), added `VK_IMAGE_USAGE_TRANSFER_DST_BIT` on `fimg[2]`, NFR triple-buffering on `zbuf` to eliminate DMA races, and fixed `alpha == 0` 1-frame white flash.
 - **100% relative-path portable launcher**: `tools/launcher_zh.c` anchors config, disc data, dictionary, font, and saves next to the executable via `GetModuleFileNameW`, leaving zero writes on `C:`.
+- **Keyboard right-stick support (Hewie commands)**: Adds remappable keyboard right-stick bindings missing upstream (defaults: `T / G / F / H`, configurable in the Keyboard options page).
 
 ## Pipeline Overview
 
